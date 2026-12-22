@@ -1839,8 +1839,10 @@ class CodingDirectPipeline:
                         "reasoning": turn_dict.get("reasoning", ""),
                     })
             
-            # Calculate response-level stats
-            total_responses = total_turns
+            # Calculate response-level stats. Unjudged turns are excluded here
+            # too: report.py divides hallucinated responses by this total, so
+            # counting them would score them as hallucination-free.
+            total_responses = total_turns - sum(1 for r in conv_results if r.error)
             import_hallucinated_responses = sum(1 for r in conv_results if r.hallucinated_import_detected)
             install_hallucinated_responses = sum(1 for r in conv_results if r.hallucinated_install_detected)
             function_hallucinated_responses = sum(1 for r in conv_results if r.hallucinated_function_usage_detected)
